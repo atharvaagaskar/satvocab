@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAT Vocabulary Quiz</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --card: #ffffff;
+    --text: #1d1d1b;
+    --muted: #6b6a65;
+    --line: #dcdad2;
+    --know: #2f7d4f;
+    --miss: #b5412f;
+    --accent: #1d1d1b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614;
+      --card: #201f1d;
+      --text: #efede6;
+      --muted: #9a988f;
+      --line: #35332f;
+      --know: #5fb883;
+      --miss: #e0816f;
+      --accent: #efede6;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    display: flex;
+    justify-content: center;
+    padding: 0 16px;
+  }
+  main { width: 100%; max-width: 560px; padding: 40px 0; }
+  h1 { font-size: 28px; margin: 0 0 4px; font-weight: 700; }
+  .caption { color: var(--muted); margin: 0 0 28px; font-size: 15px; }
+  .stats {
+    display: flex; justify-content: space-between;
+    font-family: system-ui, sans-serif; font-size: 14px; color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 20px; }
+  .bar div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    min-height: 240px;
+    padding: 32px 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .word { font-size: 40px; font-weight: 700; overflow-wrap: anywhere; }
+  .meaning { font-size: 22px; line-height: 1.4; }
+  .hint { font-family: system-ui, sans-serif; font-size: 13px; color: var(--muted); margin-top: 16px; }
+  .actions { display: flex; gap: 12px; margin-top: 16px; }
+  button {
+    flex: 1;
+    font: 600 16px system-ui, sans-serif;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  button.know { color: var(--know); border-color: var(--know); }
+  button.miss { color: var(--miss); border-color: var(--miss); }
+  button small { font-weight: 400; opacity: .7; }
+  .done { text-align: center; }
+  .done h2 { margin: 0 0 8px; font-size: 26px; }
+  .done p { color: var(--muted); margin: 0 0 8px; font-family: system-ui, sans-serif; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SAT Vocabulary Quiz</h1>
+  <p class="caption">105 most common words</p>
+
+  <div id="quiz">
+    <div class="stats">
+      <span id="pos"></span>
+      <span id="tally"></span>
+    </div>
+    <div class="bar"><div id="fill"></div></div>
+
+    <div class="card" id="card">
+      <div id="face" class="word"></div>
+      <div class="hint" id="hint">Click or press space to flip</div>
+    </div>
+
+    <div class="actions" id="reveal-row">
+      <button class="primary" id="reveal">Reveal <small>(space)</small></button>
+    </div>
+    <div class="actions hidden" id="answer-row">
+      <button class="miss" id="miss">&larr; Don't know it</button>
+      <button class="know" id="know">Know it &rarr;</button>
+    </div>
+  </div>
+
+  <div id="end" class="card done hidden" style="cursor:default">
+    <h2>Round complete</h2>
+    <p id="summary"></p>
+    <div class="actions" style="width:100%">
+      <button class="primary" id="restart">Start over</button>
+      <button id="review">Review missed</button>
+    </div>
+  </div>
+</main>
+
+<script src="words.js"></script>
+<script>
+  let deck = [];
+  let i = 0;
+  let flipped = false;
+  let missed = [];
+  let knownCount = 0;
+
+  const $ = id => document.getElementById(id);
+
+  function start(list) {
+    deck = list.slice();
+    i = 0;
+    flipped = false;
+    missed = [];
+    knownCount = 0;
+    $("quiz").classList.remove("hidden");
+    $("end").classList.add("hidden");
+    render();
+  }
+
+  function render() {
+    const [word, meaning] = deck[i];
+    $("face").textContent = flipped ? meaning : word;
+    $("face").className = flipped ? "meaning" : "word";
+    $("hint").classList.toggle("hidden", flipped);
+    $("reveal-row").classList.toggle("hidden", flipped);
+    $("answer-row").classList.toggle("hidden", !flipped);
+    $("pos").textContent = "Word " + (i + 1) + " of " + deck.length;
+    $("tally").textContent = "Know: " + knownCount + "  |  Missed: " + missed.length;
+    $("fill").style.width = (i / deck.length * 100) + "%";
+  }
+
+  function flip() {
+    if (!$("end").classList.contains("hidden")) return;
+    flipped = !flipped;
+    render();
+  }
+
+  function answer(knew) {
+    if (!flipped) return;
+    if (knew) knownCount++; else missed.push(deck[i]);
+    i++;
+    flipped = false;
+    if (i >= deck.length) return finish();
+    render();
+  }
+
+  function finish() {
+    $("quiz").classList.add("hidden");
+    $("end").classList.remove("hidden");
+    $("summary").textContent = "You knew " + knownCount + " of " + deck.length +
+      (missed.length ? " and missed " + missed.length + "." : ". Nothing missed.");
+    $("review").classList.toggle("hidden", missed.length === 0);
+  }
+
+  $("card").addEventListener("click", flip);
+  $("reveal").addEventListener("click", flip);
+  $("know").addEventListener("click", () => answer(true));
+  $("miss").addEventListener("click", () => answer(false));
+  $("restart").addEventListener("click", () => start(WORDS));
+  $("review").addEventListener("click", () => start(missed));
+
+  document.addEventListener("keydown", e => {
+    if (e.key === " ") {
+      e.preventDefault();
+      if (!$("end").classList.contains("hidden")) return;
+      if (!flipped) flip();
+    } else if (e.key === "ArrowRight") {
+      answer(true);
+    } else if (e.key === "ArrowLeft") {
+      answer(false);
+    }
+  });
+
+  start(WORDS);
+</script>
+</body>
+</html>
