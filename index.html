@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAT Vocabulary Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #f6f5f1;
@@ -14,6 +17,7 @@
     --know: #2f7d4f;
     --miss: #b5412f;
     --accent: #1d1d1b;
+    --hand: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -33,14 +37,14 @@
     min-height: 100vh;
     background: var(--bg);
     color: var(--text);
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: var(--hand);
     display: flex;
     justify-content: center;
     padding: 0 16px;
   }
   main { width: 100%; max-width: 560px; padding: 40px 0; }
-  h1 { font-size: 28px; margin: 0 0 4px; font-weight: 700; }
-  .caption { color: var(--muted); margin: 0 0 28px; font-size: 15px; }
+  h1 { font-size: 36px; margin: 0 0 4px; font-weight: 400; }
+  .caption { color: var(--muted); margin: 0 0 28px; font-size: 19px; }
   .stats {
     display: flex; justify-content: space-between;
     font-family: system-ui, sans-serif; font-size: 14px; color: var(--muted);
@@ -59,8 +63,8 @@
     cursor: pointer;
     user-select: none;
   }
-  .word { font-size: 40px; font-weight: 700; overflow-wrap: anywhere; }
-  .meaning { font-size: 22px; line-height: 1.4; }
+  .word { font-size: 52px; font-weight: 400; overflow-wrap: anywhere; }
+  .meaning { font-size: 28px; line-height: 1.4; }
   .hint { font-family: system-ui, sans-serif; font-size: 13px; color: var(--muted); margin-top: 16px; }
   .actions { display: flex; gap: 12px; margin-top: 16px; }
   button {
@@ -79,7 +83,7 @@
   button.miss { color: var(--miss); border-color: var(--miss); }
   button small { font-weight: 400; opacity: .7; }
   .done { text-align: center; }
-  .done h2 { margin: 0 0 8px; font-size: 26px; }
+  .done h2 { margin: 0 0 8px; font-size: 32px; font-weight: 400; }
   .done p { color: var(--muted); margin: 0 0 8px; font-family: system-ui, sans-serif; }
   .hidden { display: none; }
 </style>
